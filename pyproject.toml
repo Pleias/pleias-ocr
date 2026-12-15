@@ -37,4 +37,4 @@ Homepage = "https://github.com/Pleias/pleias-ocr"
 include = ["pleias_ocr*"]
 
 [tool.setuptools.package-data]
-"pleias_ocr.omr_runtime" = ["taxonomy.json"]
+"pleias_ocr.omr_runtime" = ["*.json", "LICENSE", "NOTICE"]
