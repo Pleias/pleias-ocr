@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pleias-ocr"
+version = "2.1.0"
+description = "28M-parameter MIT-licensed modular document OCR & Extended specialist readers (pure-FP32 ONNX/NumPy, zero PyTorch required)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Pleias" }]
+keywords = ["ocr", "document-ai", "onnx", "handwriting", "omr", "sheet-music", "historical-scripts"]
+dependencies = [
+    "numpy>=1.24",
+    "opencv-python-headless>=4.8",
+    "pillow>=10.0",
+    "onnxruntime>=1.18",
+    "huggingface-hub>=0.23",
+]
+
+[project.optional-dependencies]
+gpu = ["onnxruntime-gpu>=1.18"]
+torch = ["torch>=2.2", "safetensors>=0.4"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+pleias-ocr = "pleias_ocr.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/Pleias/pleias-ocr"
+"Model (Core)" = "https://huggingface.co/PleIAs/Pleias-OCR"
+"Model (Extended)" = "https://huggingface.co/PleIAs/Pleias-OCR-Extended"
+"Dataset (SYNTH-OCR)" = "https://huggingface.co/datasets/PleIAs/SYNTH-OCR"
+
+[tool.setuptools.packages.find]
+include = ["pleias_ocr*"]
+
+[tool.setuptools.package-data]
+"pleias_ocr.omr_runtime" = ["taxonomy.json"]
