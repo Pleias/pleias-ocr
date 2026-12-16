@@ -21,10 +21,10 @@ import numpy as np
 import torch
 from safetensors.torch import load_file
 
-from .engine import PleiasOCR
+from .engine import PleiasOCR, REPO_ALIASES
 from .layout import RelV2Layout
 from .math1d import Math1DReader
-from .rec import LazyLineNet, TextRecognizer
+from .rec import LazyEngramDecoder, LazyLineNet, TextRecognizer
 from .route import UnifiedRouterV2
 
 REPO_ID = "PleIAs/Pleias-OCR"
@@ -67,8 +67,9 @@ class _TorchCallable:
 
 
 class _LazyTorchCallable:
-    def __init__(self, loader):
+    def __init__(self, loader, name: str = ""):
         self._loader = loader
+        self.name = name
         self._inst = None
 
     def __call__(self, *arrays: np.ndarray) -> list[np.ndarray]:
@@ -81,7 +82,10 @@ class PleiasOCRTorch(PleiasOCR):
     """Native PyTorch drop-in subclass of PleiasOCR backed by `torch/*.safetensors`."""
 
     def __init__(self, torch_dir: str | Path, device: str = "auto", **overrides):
-        self.bundle = Path(torch_dir)
+        bundle = Path(torch_dir)
+        if not (bundle / "manifest.json").exists() and (bundle / "torch" / "manifest.json").exists():
+            bundle = bundle / "torch"
+        self.bundle = bundle
         self.manifest = json.loads((self.bundle / "manifest.json").read_text())
         self.cfg = dict(self.manifest["defaults"])
         self.cfg.update(overrides)
@@ -131,14 +135,35 @@ class PleiasOCRTorch(PleiasOCR):
             g: _TorchCallable(_load_mod(M.RecFast, arch[f"rec_{g}"], f"rec_{g}"), dev)
             for g in ("base", "cjk", "rtl", "world") if f"rec_{g}" in mfiles
         }
-        hw_model = _LazyTorchCallable(lambda: _TorchCallable(_load_mod(M.HWRecognizer, arch["rec_hw_latin"], "rec_hw_latin"), dev))
-        self.linenet = LazyLineNet(
-            _LazyTorchCallable(lambda: _TorchCallable(_load_mod(M.LineNet, arch["linenet"], "linenet"), dev))
+        hw_specs = (
+            ("base", "rec_hw_latin", "hw_latin"),
+            ("cjk", "rec_hw_cjk", "hw_cjk"),
+            ("rtl", "rec_hw_rtl", "hw_rtl"),
+            ("world", "rec_hw_world", "hw_world"),
         )
+        hw_models: dict[str, _LazyTorchCallable] = {}
+        hw_vocabs: dict[str, list[str]] = {}
+        for grp, mkey, vkey in hw_specs:
+            if mkey in mfiles and mkey in arch and (self.bundle / mfiles[mkey]).exists() and vkey in vocabs:
+                hw_models[grp] = _LazyTorchCallable(
+                    lambda mk=mkey: _TorchCallable(_load_mod(M.HWRecognizer, arch[mk], mk), dev),
+                    name=mkey,
+                )
+                hw_vocabs[grp] = vocabs[vkey]
+        self.linenet = LazyLineNet(
+            _LazyTorchCallable(lambda: _TorchCallable(_load_mod(M.LineNet, arch["linenet"], "linenet"), dev), name="linenet")
+        ) if "linenet" in mfiles and (self.bundle / mfiles["linenet"]).exists() else None
+        eng_rel = cfiles.get("hw_engram")
+        hw_engram = None
+        if eng_rel and bool(self.cfg.get("hw_engram", True)):
+            for cand in (self.bundle / eng_rel, self.bundle.parent / "onnx" / eng_rel):
+                if cand.exists():
+                    hw_engram = LazyEngramDecoder(cand)
+                    break
         self.recognizer = TextRecognizer(
             models=rec_models, vocabs=vocabs,
-            hw_models={"base": hw_model}, hw_vocabs={"base": vocabs.get("hw_latin")},
-            cfg=self.cfg, hw_engram=None,
+            hw_models=hw_models, hw_vocabs=hw_vocabs,
+            cfg=self.cfg, hw_engram=hw_engram,
         )
 
         mcfg = json.loads((self.bundle / cfiles["math_config"]).read_text())
@@ -169,8 +194,9 @@ class PleiasOCRTorch(PleiasOCR):
             if not (p / "manifest.json").exists() and (p / "torch" / "manifest.json").exists():
                 p = p / "torch"
             return cls(p, device=device, **overrides)
+        repo_id = REPO_ALIASES.get(str(repo_or_path).lower(), str(repo_or_path))
         from huggingface_hub import snapshot_download
-        snap = Path(snapshot_download(str(repo_or_path), allow_patterns=["torch/*"], revision=revision))
+        snap = Path(snapshot_download(repo_id, allow_patterns=["torch/*"], revision=revision))
         return cls(snap / "torch", device=device, **overrides)
 
 

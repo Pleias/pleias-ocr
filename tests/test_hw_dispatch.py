@@ -108,6 +108,71 @@ def test_rtl_hw_logical_order():
     print(f"PASS: rec_hw_rtl logical order verified: {txt!r}")
 
 
+def _find_extended_torch_snap() -> Path | None:
+    if os.environ.get("PLEIAS_OCR_EXTENDED_DIR"):
+        p = Path(os.environ["PLEIAS_OCR_EXTENDED_DIR"])
+        return p if (p / "torch/rec_hw_rtl.safetensors").exists() else None
+    snaps = sorted((_hf_hub_cache() / "models--PleIAs--Pleias-OCR-Extended/snapshots").glob("*"))
+    for s in reversed(snaps):
+        t = s / "torch"
+        if (t / "rec_hw_cjk.safetensors").exists() and (t / "rec_hw_world.safetensors").exists() and (t / "rec_hw_rtl.safetensors").exists():
+            return s
+    return None
+
+
+def test_torch_extended_hw_dispatch_all_groups():
+    try:
+        import torch  # noqa: F401
+        import safetensors  # noqa: F401
+    except ImportError:
+        return  # Skip when optional torch extras are not installed
+    snap = _find_extended_torch_snap()
+    if snap is None:
+        return
+    from pleias_ocr.torch_engine import PleiasOCRTorch, _LazyTorchCallable
+
+    ocr = PleiasOCRTorch(snap / "torch", device="cpu")
+    rec = ocr.recognizer
+    assert set(rec.hw_models.keys()) == {"base", "cjk", "rtl", "world"}
+    assert all(isinstance(v, _LazyTorchCallable) and v._inst is None for v in rec.hw_models.values())
+
+    called: list[str] = []
+    orig_call = _LazyTorchCallable.__call__
+
+    def trace(self, *args):
+        called.append(self.name)
+        return orig_call(self, *args)
+
+    _LazyTorchCallable.__call__ = trace
+    try:
+        expected_hw = {
+            "base": "rec_hw_latin",
+            "cjk": "rec_hw_cjk",
+            "rtl": "rec_hw_rtl",
+            "world": "rec_hw_world",
+        }
+        img = np.full((80, 320), 255, np.uint8)
+        cv2.putText(img, "test", (10, 55), cv2.FONT_HERSHEY_SIMPLEX, 1.5, 0, 2)
+        for strip_mode in (False, True):
+            for group in GROUPS:
+                script = np.eye(4, dtype=np.float32)[[GROUPS.index(group)]]
+                for hw_score in (0.0, 1.0):
+                    called.clear()
+                    rec.read_page(
+                        img, [[1.0, 1.0, 319.0, 79.0]], {},
+                        script, np.array([hw_score], dtype=np.float32),
+                        strip_mode=strip_mode, script=group,
+                    )
+                    if hw_score == 0.0:
+                        assert not called, f"Unexpected Torch HW call when hw=0: {called}"
+                    else:
+                        assert called == [expected_hw[group]], f"Expected {expected_hw[group]}, got {called}"
+        print("PASS: all 16 Extended Torch HW dispatch cases (4 scripts x hw 0/1 x page/strip)")
+    finally:
+        _LazyTorchCallable.__call__ = orig_call
+
+
 if __name__ == "__main__":
     test_extended_hw_dispatch_all_groups()
     test_rtl_hw_logical_order()
+    test_torch_extended_hw_dispatch_all_groups()
