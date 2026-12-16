@@ -6,23 +6,24 @@ import argparse
 import json
 from pathlib import Path
 
-import numpy as np
 import torch
 from safetensors.torch import load_file
 
+from finetune_rec import ALL_MODELS, resolve_torch_dir
 from models import HWRecognizer, RecFast
 
 
 def main():
     ap = argparse.ArgumentParser(description="Export fine-tuned Pleias-OCR recognizer to FP32 ONNX")
-    ap.add_argument("--torch-dir", required=True, help="Path to Pleias-OCR/torch/ directory (for manifest.json)")
-    ap.add_argument("--model", required=True, choices=["rec_base", "rec_cjk", "rec_rtl", "rec_world", "rec_hw_latin"])
+    ap.add_argument("--torch-dir", required=True, help="Local torch/ directory or HF repo ID (e.g. PleIAs/Pleias-OCR-Extended)")
+    ap.add_argument("--model", required=True, choices=ALL_MODELS)
     ap.add_argument("--weights", required=True, help="Fine-tuned .safetensors checkpoint")
     ap.add_argument("--out", required=True, help="Output .onnx path")
     ap.add_argument("--opset", type=int, default=17)
     args = ap.parse_args()
 
-    manifest = json.loads((Path(args.torch_dir) / "manifest.json").read_text())
+    torch_dir = resolve_torch_dir(args.torch_dir)
+    manifest = json.loads((torch_dir / "manifest.json").read_text())
     arch = manifest["arch"][args.model]
     cls = HWRecognizer if args.model.startswith("rec_hw_") else RecFast
     model = cls(**arch)
