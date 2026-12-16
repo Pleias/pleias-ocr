@@ -1,4 +1,6 @@
-![Pleias-OCR](assets/pleias_ocr.png)
+ <p align="center">
+<img src="assets/pleias_ocr.png" alt="Pleias-OCR" width="320">
+</p>
 
 This repo holds the official inference and fine-tuning support for [PleIAs/Pleias-OCR](https://huggingface.co/PleIAs/Pleias-OCR) (28.3M modular document OCR) and [PleIAs/Pleias-OCR-Extended](https://huggingface.co/PleIAs/Pleias-OCR-Extended) (59.9M with lazy specialists for CJK/RTL/World handwriting, sheet music OMR, and 22 historical scripts + IPA). Both models run on CPU with pure FP32 ONNX Runtime (zero PyTorch required) and can scale on GPU for high-throughput use cases via `PleiasOCRGPU`, and also supports native PyTorch `.safetensors` inference (`PleiasOCRTorch`) and CTC fine-tuning (`finetune/`).
 
