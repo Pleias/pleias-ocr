@@ -13,27 +13,29 @@ For RTL models (`rec_rtl`, `rec_hw_rtl`), logical UTF-8 strings are automaticall
 
 [`PleIAs/synth-hebrew`](https://huggingface.co/datasets/PleIAs/synth-hebrew) contains **50,000 synthetic medieval Hebrew manuscript lines** (`~273 MB`, 10 shards) rendered from commercial-clean public-domain Hebrew and Aramaic texts (Westminster Leningrad Codex, Targum Onkelos, Midrash/Rashi — zero texts or pages from BiblIA).
 
-Fine-tuning the base `5.6M`-parameter `rec_hw_rtl` specialist from `PleIAs/Pleias-OCR-Extended` purely on this synthetic dataset (~6 minutes on 1 H100) transfers directly to unseen medieval Hebrew codices on the official **BiblIA** test set (19 pages / 953 lines across Ashkenazy, Italian, and Sephardi scripts):
+Fine-tuning the base `5.6M`-parameter `rec_hw_rtl` specialist from `PleIAs/Pleias-OCR-Extended` cold on this 50k synthetic dataset (`4,000` steps, **~4 minutes on 1 H100**) transfers directly to unseen medieval Hebrew codices on the official **BiblIA** test set (19 pages / 953 lines across Ashkenazy, Italian, and Sephardi scripts):
 
-| Model | BiblIA Official Test (Raw CER) | BiblIA Official Test (No `[]/` markup) |
-|---|---:|---:|
-| `Pleias-OCR-Extended` base `rec_hw_rtl` (zero-shot) | `83.18%` | `83.35%` |
-| Fine-tuned on `PleIAs/synth-hebrew` (100% synthetic) | **`7.62%`** | **`6.59%`** |
+| Step | Time (1× H100) | BiblIA Official Test (Raw CER) | BiblIA Official Test (No `[]/` markup) |
+|---|---:|---:|---:|
+| `0` (base `rec_hw_rtl`, zero-shot) | `0s` | `83.40%` | `83.35%` |
+| `1,000` | `2.5 min` | `9.42%` | — |
+| `2,000` | `3.0 min` | `8.72%` | — |
+| `4,000` (`best.safetensors`) | **`4.0 min`** | **`8.46%`** | **`7.42%`** |
 
-*(Per-family NoMarkup CER: Sephardi `5.69%`, Ashkenazy `7.32%`, Italian `12.89%`; median line CER `6.1%`.)*
+*(Per-family NoMarkup CER at step 4,000: Sephardi `6.35%`, Ashkenazy `8.42%`, Italian `13.41%`; `BIBLIA-BAL` 1,599 lines: `90.25%` → `10.61%` Raw / `9.60%` NoMarkup.)*
 
 ### Reproduce in 2 Commands
 
 ```bash
 pip install "pleias-ocr[torch] @ git+https://github.com/Pleias/pleias-ocr" datasets
 
-# 1. Fine-tune base rec_hw_rtl directly from HF weights + HF synthetic dataset
+# 1. Fine-tune base rec_hw_rtl directly from HF weights + HF synthetic dataset (~4 min on 1 H100)
 python finetune/finetune_rec.py \
   --torch-dir PleIAs/Pleias-OCR-Extended \
   --model rec_hw_rtl \
   --train PleIAs/synth-hebrew \
   --out runs/hebrew_medieval \
-  --steps 4000 --eval-every 500 --batch-size 64 --lr 2e-4
+  --steps 4000 --eval-every 1000 --batch-size 64 --lr 3e-4 --aug-p 0.20
 
 # 2. Export to a drop-in FP32 ONNX replacement
 python finetune/export_onnx.py \
