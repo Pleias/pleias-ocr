@@ -6,6 +6,8 @@ In contrast with VLM models, Pleias-OCR inference relies on routing small specia
 
 Due to their compressed size, Pleias-OCR models can be finetuned and adapted at a very low GPU cost. We recommend to use SYNTH-OCR as replay data to mitigate catastrophic forgetting. We further provide a finetuning demo adapting `PleIAs/Pleias-OCR-Extended`'s `5.6M`-parameter handwritten recognizer for right-to-left languages to medieval hebrew handwritting. In 4 minutes on one h100, performance on the BiblIA benchmarks goes from 83.4% CER to less than 8%, yielding usable text for indexation purposes.
 
+![Synthetic medieval Hebrew fine-tuning curve](assets/finetune_hebrew_curve.png)
+
 ## Installation
 
 ```bash
