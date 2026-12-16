@@ -1,8 +1,10 @@
 # Pleias-OCR
 
-MIT-licensed inference and fine-tuning library for **[PleIAs/Pleias-OCR](https://huggingface.co/PleIAs/Pleias-OCR)** (28.3M modular document OCR) and **[PleIAs/Pleias-OCR-Extended](https://huggingface.co/PleIAs/Pleias-OCR-Extended)** (59.9M with lazy specialists for CJK/RTL/World handwriting, sheet music OMR, and 22 historical scripts + IPA + Voynich EVA).
+This repo holds the official inference and fine-tuning support for [PleIAs/Pleias-OCR](https://huggingface.co/PleIAs/Pleias-OCR) (28.3M modular document OCR) and [PleIAs/Pleias-OCR-Extended](https://huggingface.co/PleIAs/Pleias-OCR-Extended) (59.9M with lazy specialists for CJK/RTL/World handwriting, sheet music OMR, and 22 historical scripts + IPA). Both models run on CPU with pure FP32 ONNX Runtime (zero PyTorch required) and can scale on GPU for high-throughput use cases via `PleiasOCRGPU`, and also supports native PyTorch `.safetensors` inference (`PleiasOCRTorch`) and CTC fine-tuning (`finetune/`).
 
-Runs out of the box on **CPU with pure FP32 ONNX Runtime** (zero PyTorch required), scales to **50+ pages/sec on 1 H100** via `PleiasOCRGPU`, and also supports native PyTorch `.safetensors` inference (`PleiasOCRTorch`) and CTC fine-tuning (`finetune/`).
+In contrast with VLM models, Pleias-OCR inference relies on routing small specialized models. Consequently, it's possible to significantly enhance performance on specific document collections by disabling entirely some routers or implementing additional heuristics for preprocessing. Modern AI Agents should be able to set up optimal corpus parameters easily using the information available on this repo.
+
+Due to their compressed size, Pleias-OCR models can be finetuned and adapted at a very low GPU cost. We recommend to use SYNTH-OCR as replay data to mitigate catastrophic forgetting. We further provide a finetuning demo adapting `PleIAs/Pleias-OCR-Extended`'s `5.6M`-parameter handwritten recognizer for right-to-left languages to medieval hebrew handwritting. In 4 minutes on one h100, performance on the BiblIA benchmarks goes from 83.4% CER to less than 8%, yielding usable text for indexation purposes.
 
 ## Installation
 
@@ -61,12 +63,6 @@ print(folio["text"])
 pleias-ocr --model-dir PleIAs/Pleias-OCR --images pages/ --out out/
 pleias-ocr --model-dir PleIAs/Pleias-OCR-Extended --images lines/ --script latin --handwriting true --single-line true --out out/
 ```
-
-## Fine-Tuning
-
-See [`finetune/README.md`](finetune/README.md) for minimal PyTorch CTC fine-tuning of `RecFast` / `HWRecognizer` starting from `torch/*.safetensors` checkpoints (supporting JSONL, local Parquet, and Hugging Face datasets) and re-exporting drop-in FP32 `.onnx` weights.
-
-As a pure-synthetic example, fine-tuning `PleIAs/Pleias-OCR-Extended`'s `5.6M`-parameter `rec_hw_rtl` specialist on [`PleIAs/synth-hebrew`](https://huggingface.co/datasets/PleIAs/synth-hebrew) (50k synthetic medieval Hebrew lines, `~273 MB`, zero real BiblIA pages or transcriptions) takes **~4 minutes on 1 H100** (`4,000` steps) and drops **BiblIA** official test CER (19 pages / 953 lines) from **`83.40%` → `8.46%`** (`7.42%` without editorial `[]/` markup).
 
 ## License
 
