@@ -11,9 +11,9 @@ For RTL models (`rec_rtl`, `rec_hw_rtl`), logical UTF-8 strings are automaticall
 
 ## Example: Synthetic Medieval Hebrew Fine-Tuning (`PleIAs/synth-hebrew`)
 
-[`PleIAs/synth-hebrew`](https://huggingface.co/datasets/PleIAs/synth-hebrew) contains **50,000 synthetic medieval Hebrew manuscript lines** (`~273 MB`, 10 shards) rendered from commercial-clean public-domain Hebrew and Aramaic texts (Westminster Leningrad Codex, Targum Onkelos, Midrash/Rashi — zero texts or pages from BiblIA).
+[`PleIAs/synth-hebrew`](https://huggingface.co/datasets/PleIAs/synth-hebrew) contains **50,000 synthetic medieval Hebrew manuscript lines** (`~273 MB`, 10 shards) rendered from commercial-clean public-domain Hebrew and Aramaic texts (Westminster Leningrad Codex, Targum Onkelos, Midrash/Rashi — zero BiblIA transcriptions) using character/bigram glyph masks extracted from public-domain medieval Hebrew folios (including non-test BiblIA training folios, strictly excluding the 19-page official BiblIA test split).
 
-Fine-tuning the base `5.6M`-parameter `rec_hw_rtl` specialist from `PleIAs/Pleias-OCR-Extended` cold on this 50k synthetic dataset (`4,000` steps, **~4 minutes on 1 H100**) transfers directly to unseen medieval Hebrew codices on the official **BiblIA** test set (19 pages / 953 lines across Ashkenazy, Italian, and Sephardi scripts):
+Fine-tuning the base `5.6M`-parameter `rec_hw_rtl` specialist from `PleIAs/Pleias-OCR-Extended` cold on this 50k synthetic dataset (`4,000` steps, **~4 minutes on 1 H100**) transfers directly to the held-out **BiblIA** official test split (19 pages / 953 lines across Ashkenazy, Italian, and Sephardi scripts — zero test pages, glyph masks, or transcriptions seen):
 
 | Step | Time (1× H100) | BiblIA Official Test (Raw CER) | BiblIA Official Test (No `[]/` markup) |
 |---|---:|---:|---:|

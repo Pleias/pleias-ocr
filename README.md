@@ -66,7 +66,7 @@ pleias-ocr --model-dir PleIAs/Pleias-OCR-Extended --images lines/ --script latin
 
 See [`finetune/README.md`](finetune/README.md) for minimal PyTorch CTC fine-tuning of `RecFast` / `HWRecognizer` starting from `torch/*.safetensors` checkpoints (supporting JSONL, local Parquet, and Hugging Face datasets) and re-exporting drop-in FP32 `.onnx` weights.
 
-As a pure-synthetic example, fine-tuning `PleIAs/Pleias-OCR-Extended`'s `5.6M`-parameter `rec_hw_rtl` specialist on [`PleIAs/synth-hebrew`](https://huggingface.co/datasets/PleIAs/synth-hebrew) (50k synthetic medieval Hebrew lines, `~273 MB`, zero BiblIA texts) takes **~4 minutes on 1 H100** (`4,000` steps) and drops unseen **BiblIA** official test CER from **`83.40%` → `8.46%`** (`7.42%` without editorial `[]/` markup).
+As a pure-synthetic example, fine-tuning `PleIAs/Pleias-OCR-Extended`'s `5.6M`-parameter `rec_hw_rtl` specialist on [`PleIAs/synth-hebrew`](https://huggingface.co/datasets/PleIAs/synth-hebrew) (50k synthetic medieval Hebrew lines, `~273 MB`, zero BiblIA transcriptions) takes **~4 minutes on 1 H100** (`4,000` steps) and drops **BiblIA** official test CER (19 held-out pages / 953 lines) from **`83.40%` → `8.46%`** (`7.42%` without editorial `[]/` markup).
 
 ## License
 
