@@ -3,7 +3,7 @@
 Minimal PyTorch CTC fine-tuning for printed (`RecFast`) and handwritten (`HWRecognizer`) line recognizers starting from the base FP32 `.safetensors` weights in [`PleIAs/Pleias-OCR/torch/`](https://huggingface.co/PleIAs/Pleias-OCR/tree/main/torch) or [`PleIAs/Pleias-OCR-Extended/torch/`](https://huggingface.co/PleIAs/Pleias-OCR-Extended/tree/main/torch), plus drop-in FP32 ONNX re-export.
 
 `finetune_rec.py` accepts three training data formats out of the box:
-- Hugging Face datasets (e.g. `PleIAs/synth-hebrew`)
+- Hugging Face datasets (e.g. `PleIAs/synth-medieval-hebrew`)
 - Local Parquet files or shard directories (`image`/`img` + `text`)
 - JSONL manifests (`{"image": "lines/0001.png", "text": "..."}`)
 
@@ -12,7 +12,7 @@ For RTL models (`rec_rtl`, `rec_hw_rtl`), logical UTF-8 strings are automaticall
 ## Example: Synthetic Medieval Hebrew Fine-Tuning
 ![Synthetic medieval Hebrew manuscript line samples](../assets/synth_hebrew_samples.png)
 
-[`PleIAs/synth-hebrew`](https://huggingface.co/datasets/PleIAs/synth-hebrew) contains 50,000 synthetic medieval Hebrew manuscript lines (`~273 MB`, 10 shards) generated using our internal synthetic handwritten pipeline.
+[`PleIAs/synth-medieval-hebrew`](https://huggingface.co/datasets/PleIAs/synth-medieval-hebrew) contains 50,000 synthetic medieval Hebrew manuscript lines (`~273 MB`, 10 shards) generated using our internal synthetic handwritten pipeline.
 
 Fine-tuning the base `5.6M`-parameter `rec_hw_rtl` specialist from `PleIAs/Pleias-OCR-Extended` cold on this 50k synthetic dataset (`4,000` steps, ~4 minutes on 1 H100) transfers directly to real medieval Hebrew manuscripts on the official BiblIA test split (19 pages / 953 lines across Ashkenazy, Italian, and Sephardi scripts):
 
@@ -34,7 +34,7 @@ pip install "pleias-ocr[torch] @ git+https://github.com/Pleias/pleias-ocr" datas
 python finetune/finetune_rec.py \
   --torch-dir PleIAs/Pleias-OCR-Extended \
   --model rec_hw_rtl \
-  --train PleIAs/synth-hebrew \
+  --train PleIAs/synth-medieval-hebrew \
   --out runs/hebrew_medieval \
   --steps 4000 --eval-every 1000 --batch-size 64 --lr 3e-4 --aug-p 0.20
 

@@ -2,7 +2,7 @@
 """Minimal PyTorch CTC fine-tuning for Pleias-OCR RecFast and HWRecognizer (.safetensors).
 
 Supports JSONL ({image, text}), local Parquet files/directories, or Hugging Face datasets
-(e.g. `--train PleIAs/synth-hebrew`) and handles RTL visual-order CTC conversion automatically
+(e.g. `--train PleIAs/synth-medieval-hebrew`) and handles RTL visual-order CTC conversion automatically
 for `rec_rtl` and `rec_hw_rtl`.
 """
 from __future__ import annotations
@@ -130,7 +130,7 @@ def _load_records(spec: str, split: str = "train", max_samples: int = 0) -> list
                         return rows
         return rows
 
-    # 3. Hugging Face dataset repo ID (e.g. PleIAs/synth-hebrew)
+    # 3. Hugging Face dataset repo ID (e.g. PleIAs/synth-medieval-hebrew)
     from datasets import load_dataset
     ds = load_dataset(spec, split=split)
     if max_samples and max_samples < len(ds):
@@ -263,7 +263,7 @@ def main():
     ap = argparse.ArgumentParser(description="Fine-tune Pleias-OCR RecFast or HWRecognizer with CTC loss")
     ap.add_argument("--torch-dir", required=True, help="Local torch/ directory or HF repo ID (e.g. PleIAs/Pleias-OCR-Extended)")
     ap.add_argument("--model", default="rec_hw_latin", choices=ALL_MODELS)
-    ap.add_argument("--train", required=True, help="Training JSONL, local Parquet file/dir, or HF dataset ID (e.g. PleIAs/synth-hebrew)")
+    ap.add_argument("--train", required=True, help="Training JSONL, local Parquet file/dir, or HF dataset ID (e.g. PleIAs/synth-medieval-hebrew)")
     ap.add_argument("--val", default=None, help="Optional validation JSONL, Parquet, or HF dataset ID")
     ap.add_argument("--val-split", type=float, default=0.01, help="Held-out fraction of train used for validation when --val is omitted")
     ap.add_argument("--max-train-samples", type=int, default=0, help="Optional cap on training rows (0 = all)")
