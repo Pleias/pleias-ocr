@@ -9,7 +9,7 @@ Minimal PyTorch CTC fine-tuning for printed (`RecFast`) and handwritten (`HWReco
 
 For RTL models (`rec_rtl`, `rec_hw_rtl`), logical UTF-8 strings are automatically converted to visual LTR order for CTC training and converted back to logical order during evaluation.
 
-## Example: Synthetic Medieval Hebrew Fine-Tuning (`PleIAs/synth-hebrew`)
+## Example: Synthetic Medieval Hebrew Fine-Tuning
 ![Synthetic medieval Hebrew manuscript line samples](../assets/synth_hebrew_samples.png)
 
 [`PleIAs/synth-hebrew`](https://huggingface.co/datasets/PleIAs/synth-hebrew) contains 50,000 synthetic medieval Hebrew manuscript lines (`~273 MB`, 10 shards) generated using our internal synthetic handwritten pipeline.
