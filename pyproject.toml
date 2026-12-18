@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pleias-ocr"
-version = "2.1.0"
+version = "2.1.1"
 description = "28M-parameter MIT-licensed modular document OCR & Extended specialist readers (pure-FP32 ONNX/NumPy, zero PyTorch required)."
 readme = "README.md"
 license = { text = "MIT" }

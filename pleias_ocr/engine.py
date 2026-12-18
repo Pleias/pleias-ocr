@@ -148,7 +148,7 @@ class PleiasOCR:
             return cls(p, threads=threads, device=device, no_arena=no_arena, **overrides)
         repo_id = REPO_ALIASES.get(str(repo_or_path).lower(), str(repo_or_path))
         from huggingface_hub import snapshot_download
-        snap = Path(snapshot_download(repo_id, allow_patterns=["onnx/*", "onnx/**/*"], revision=revision))
+        snap = Path(snapshot_download(repo_id, allow_patterns=["config.json", "onnx/*", "onnx/**/*"], revision=revision))
         return cls(snap / "onnx", threads=threads, device=device, no_arena=no_arena, **overrides)
 
     def predict_image(self, img: np.ndarray, page_id: str = "page", include_furniture: bool = False,

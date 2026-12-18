@@ -38,7 +38,7 @@ def resolve_torch_dir(model_dir: str | None) -> Path:
     if (local / "manifest.json").exists():
         return local
     from huggingface_hub import snapshot_download
-    snap = Path(snapshot_download(REPO_ID, allow_patterns=["torch/*"]))
+    snap = Path(snapshot_download(REPO_ID, allow_patterns=["config.json", "torch/*"]))
     return snap / "torch"
 
 
@@ -196,7 +196,7 @@ class PleiasOCRTorch(PleiasOCR):
             return cls(p, device=device, **overrides)
         repo_id = REPO_ALIASES.get(str(repo_or_path).lower(), str(repo_or_path))
         from huggingface_hub import snapshot_download
-        snap = Path(snapshot_download(repo_id, allow_patterns=["torch/*"], revision=revision))
+        snap = Path(snapshot_download(repo_id, allow_patterns=["config.json", "torch/*"], revision=revision))
         return cls(snap / "torch", device=device, **overrides)
 
 

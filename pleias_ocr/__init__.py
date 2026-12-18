@@ -5,7 +5,7 @@ from .gpu import PleiasOCRGPU
 from .layout import to_markdown
 from .music import PleiasMusicOMR
 
-__version__ = "2.1.0"
+__version__ = "2.1.1"
 __all__ = [
     "PleiasOCR",
     "PleiasOCRGPU",
