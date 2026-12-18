@@ -208,7 +208,7 @@ class PleiasAncientOCR:
         from huggingface_hub import snapshot_download
         snap = Path(snapshot_download(
             str(repo_or_path),
-            allow_patterns=["onnx/det.onnx", "onnx/rec_ancient.onnx", "onnx/rec_ancient_config.json", "onnx/vocabs.json"],
+            allow_patterns=["config.json", "onnx/det.onnx", "onnx/rec_ancient.onnx", "onnx/rec_ancient_config.json", "onnx/vocabs.json"],
             revision=revision,
         ))
         return cls(snap / "onnx", threads=threads)

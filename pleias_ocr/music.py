@@ -462,7 +462,7 @@ class PleiasMusicOMR:
         if p.exists():
             return cls(p, threads=threads)
         from huggingface_hub import snapshot_download
-        snap = Path(snapshot_download(str(repo_or_path), allow_patterns=["onnx_music/*"], revision=revision))
+        snap = Path(snapshot_download(str(repo_or_path), allow_patterns=["config.json", "onnx_music/*"], revision=revision))
         return cls(snap / "onnx_music", threads=threads)
 
     def predict_file(self, path: str | Path) -> dict:
